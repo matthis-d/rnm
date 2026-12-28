@@ -24,6 +24,6 @@ argh = "0.1.4"
 
 [dev-dependencies]
 # IMPROVEMENT: Consider updating dev dependencies as well
-assert_cmd = "1.0.2"
-predicates = "1.0.5"
+assert_cmd = "2.1"
+predicates = "3"
 tempfile = "3"
