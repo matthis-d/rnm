@@ -1,7 +1,6 @@
-use assert_cmd::prelude::*;
+use assert_cmd::cargo::cargo_bin_cmd;
 use predicates::prelude::*;
 use std::fs::File;
-use std::process::Command;
 
 #[test]
 fn rename_part_of_file() -> Result<(), Box<dyn std::error::Error>> {
@@ -10,7 +9,7 @@ fn rename_part_of_file() -> Result<(), Box<dyn std::error::Error>> {
     let file_path = dir.path().join("file-to-rename.txt");
     let file = File::create(&file_path)?;
 
-    let mut cmd = Command::cargo_bin("rnm")?;
+    let mut cmd = cargo_bin_cmd!("rnm");
     cmd.current_dir(dir.path()).arg("to-rename").arg("renamed");
     cmd.assert().success();
 
@@ -31,7 +30,7 @@ fn no_error_when_no_match() -> Result<(), Box<dyn std::error::Error>> {
     let file_path = dir.path().join("file-to-stay.txt");
     let file = File::create(&file_path)?;
 
-    let mut cmd = Command::cargo_bin("rnm")?;
+    let mut cmd = cargo_bin_cmd!("rnm");
     cmd.current_dir(dir.path()).arg("to-rename").arg("renamed");
     cmd.assert().success();
 
@@ -51,7 +50,7 @@ fn using_regex() -> Result<(), Box<dyn std::error::Error>> {
     let file = File::create(&file_path)?;
     let file2 = File::create(&file_path2)?;
 
-    let mut cmd = Command::cargo_bin("rnm")?;
+    let mut cmd = cargo_bin_cmd!("rnm");
     cmd.current_dir(dir.path())
         .arg("(\\d+)\\.txt")
         .arg("$1.dcm");
@@ -79,7 +78,7 @@ fn using_numbers_regex_only() -> Result<(), Box<dyn std::error::Error>> {
     let file = File::create(&file_path)?;
     let file2 = File::create(&file_path2)?;
 
-    let mut cmd = Command::cargo_bin("rnm")?;
+    let mut cmd = cargo_bin_cmd!("rnm");
     cmd.current_dir(dir.path()).arg("^(\\d+)$").arg("$1.dcm");
     cmd.assert().success();
 
@@ -109,7 +108,7 @@ fn with_several_parts() -> Result<(), Box<dyn std::error::Error>> {
     let file = File::create(&file_path)?;
     let file2 = File::create(&file_path2)?;
 
-    let mut cmd = Command::cargo_bin("rnm")?;
+    let mut cmd = cargo_bin_cmd!("rnm");
     cmd.current_dir(dir.path())
         .arg("my-favourite-serie-s01e(\\d+).*\\.avi")
         .arg("My favourite serie S01E$1.avi");
@@ -131,14 +130,13 @@ fn with_several_parts() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 fn with_non_utf8_filename() -> Result<(), Box<dyn std::error::Error>> {
-    use std::ffi::OsStr;
-    use std::os::unix::ffi::OsStrExt;
-
     // This test is Unix-specific due to how non-UTF8 paths work
     // Note: Some filesystems (like macOS APFS) enforce UTF-8 and won't allow
     // creating files with invalid UTF-8 names, so this test may skip on those systems
     #[cfg(unix)]
     {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
         let dir = tempfile::tempdir()?;
 
         // Create a filename with invalid UTF-8 bytes
@@ -157,7 +155,7 @@ fn with_non_utf8_filename() -> Result<(), Box<dyn std::error::Error>> {
 
                 // Try to rename using a regex that matches "test"
                 // The lossy conversion should convert the invalid bytes to
-                let mut cmd = Command::cargo_bin("rnm")?;
+                let mut cmd = cargo_bin_cmd!("rnm");
                 cmd.current_dir(dir.path()).arg("test").arg("renamed");
                 cmd.assert().success();
 
